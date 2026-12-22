@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /artifacts/my-packing-list-v1 {
+      // 清單：須先登入（含匿名登入）並知道清單名稱；不開放列舉與刪除。
+      match /public/data/{listId}/main {
+        allow get, create, update: if request.auth != null;
+      }
+
+      // 帳號的清單紀錄：只有本人能讀寫。
+      match /users/{uid}/account/history {
+        allow get, create, update: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // 其餘路徑沒有規則，一律拒絕。
+  }
+}
